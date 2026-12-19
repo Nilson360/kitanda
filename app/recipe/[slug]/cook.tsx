@@ -180,7 +180,10 @@ export default function CookScreen() {
 
   const handleFinish = () => {
     if (slug) clearStepProgress(slug);
-    router.replace({ pathname: `/recipe/${recipe.slug}`, params: { scrollToRating: '1' } });
+    router.replace({
+      pathname: '/recipe/[slug]',
+      params: { slug: recipe.slug, scrollToRating: '1' },
+    });
   };
 
   return (

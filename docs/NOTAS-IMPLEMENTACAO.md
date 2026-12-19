@@ -15,3 +15,5 @@
 5. **Apple Sign-In no Android**: escondido no Android na v1 (proposta #4 em `decisoes-em-aberto.md`).
 6. **Pasta `kitanda-handoff/`**: excluída do tracking do Git via `.gitignore` (juntamente com `kitanda-handoff.zip`).
 7. **Portas Supabase locais (`5632x`)**: `supabase/config.toml` usa portas `56321–56327` em vez de `54321–54327` para evitar conflitos com outros projectos Supabase locais em execução no Docker.
+8. **NativeWind runtime desactivado no RN 0.88**: `react-native-css-interop@0.2.7` acede de forma imediata a `ImageBackground` (obsoleto no React Native 0.88), gerando aviso ao arrancar. Como toda a interface usa directamente os tokens em `src/theme/tokens.ts` (sem `className`), o plugin `nativewind/babel`, `withNativeWind` e `import '../global.css'` foram removidos.
+9. **Guarda de módulos nativos Firebase**: `src/lib/push.ts` verifica `TurboModuleRegistry.get('NativeRNFBTurboApp')` e `NativeRNFBTurboMessaging` antes de fazer `require('@react-native-firebase/*')`, evitando erros em ambientes sem os módulos nativos ligados.

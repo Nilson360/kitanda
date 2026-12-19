@@ -16,6 +16,7 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { getStoragePublicUrl } from '@/lib/format';
 import { SUPABASE_URL } from '@/lib/supabase';
+import { usePrefsStore } from '@/stores/prefsStore';
 import { useToastStore } from '@/stores/toastStore';
 import { colors, fonts } from '@/theme/tokens';
 
@@ -85,9 +86,17 @@ export default function AccountScreen() {
     }
   };
 
+  const returnToWelcome = () => {
+    usePrefsStore.getState().setHasSeenWelcome(false);
+    if (router.canGoBack()) {
+      router.dismissAll();
+    }
+    router.replace('/(tabs)');
+  };
+
   const handleSignOut = async () => {
     await signOut();
-    router.replace('/(auth)/welcome');
+    returnToWelcome();
   };
 
   const handleDeleteAccount = async () => {
@@ -97,7 +106,7 @@ export default function AccountScreen() {
       await deleteAccount();
       setDeleteSheetOpen(false);
       Alert.alert(t('account.deletedTitle'), t('account.deletedBody'), [
-        { text: t('common.continue'), onPress: () => router.replace('/(auth)/welcome') },
+        { text: t('common.continue'), onPress: returnToWelcome },
       ]);
     } catch {
       showToast({ message: t('common.errorGeneric'), variant: 'error' });

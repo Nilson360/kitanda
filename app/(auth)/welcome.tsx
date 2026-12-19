@@ -1,5 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +13,6 @@ import { colors, fonts } from '@/theme/tokens';
 export default function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { modal } = useLocalSearchParams<{ modal?: string }>();
   const { t, authError } = useTranslation();
   const { signInWithApple, signInWithGoogle, replayPendingAction, refreshProfile } = useSession();
   const setHasSeenWelcome = usePrefsStore((s) => s.setHasSeenWelcome);
@@ -37,7 +36,7 @@ export default function WelcomeScreen() {
       router.replace('/(onboarding)/preferences');
       return;
     }
-    if (modal === '1' && router.canGoBack()) {
+    if (router.canGoBack()) {
       router.back();
     } else {
       router.replace('/(tabs)');
@@ -71,7 +70,7 @@ export default function WelcomeScreen() {
 
   const handleExplore = () => {
     setHasSeenWelcome(true);
-    if (modal === '1' && router.canGoBack()) {
+    if (router.canGoBack()) {
       router.back();
     } else {
       router.replace('/(tabs)');

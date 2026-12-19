@@ -1,11 +1,24 @@
 import * as Application from 'expo-application';
-import { PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform, TurboModuleRegistry } from 'react-native';
 import { supabase } from './supabase';
 
 type MessagingModule = typeof import('@react-native-firebase/messaging');
 type AppModule = typeof import('@react-native-firebase/app');
 
+function hasFirebaseNativeModules(): boolean {
+  if (Platform.OS === 'web') {
+    return false;
+  }
+  return Boolean(
+    TurboModuleRegistry.get('NativeRNFBTurboApp') &&
+      TurboModuleRegistry.get('NativeRNFBTurboMessaging'),
+  );
+}
+
 function getMessagingInstance() {
+  if (!hasFirebaseNativeModules()) {
+    return null;
+  }
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const appMod = require('@react-native-firebase/app') as AppModule;

@@ -1,4 +1,3 @@
-import '../global.css';
 import {
   BricolageGrotesque_600SemiBold,
   BricolageGrotesque_700Bold,
@@ -16,7 +15,7 @@ import * as Linking from 'expo-linking';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { OfflineBanner, Toast } from '@/components';
@@ -27,6 +26,10 @@ import { asyncStoragePersister, queryClient } from '@/lib/queryClient';
 import { usePrefsStore } from '@/stores/prefsStore';
 import { colors } from '@/theme/tokens';
 
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function NavigationGuard({ children }: { children: React.ReactNode }) {
@@ -34,13 +37,27 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
   const segments = useSegments();
   const { isLoading, session, profile } = useSession();
   const hasSeenWelcome = usePrefsStore((s) => s.hasSeenWelcome);
+  const promptedWelcomeRef = useRef(false);
+
+  useEffect(() => {
+    if (session || hasSeenWelcome) {
+      promptedWelcomeRef.current = false;
+    }
+  }, [hasSeenWelcome, session]);
 
   useEffect(() => {
     if (isLoading) return;
     const first = segments[0];
 
-    if (!session && !hasSeenWelcome && first !== '(auth)' && first !== 'auth') {
-      router.replace('/(auth)/welcome');
+    if (
+      !session &&
+      !hasSeenWelcome &&
+      first !== '(auth)' &&
+      first !== 'auth' &&
+      !promptedWelcomeRef.current
+    ) {
+      promptedWelcomeRef.current = true;
+      router.push('/(auth)/welcome');
       return;
     }
 
@@ -59,11 +76,11 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
     const sub = Linking.addEventListener('url', ({ url }) => {
       const parsed = Linking.parse(url);
       if (parsed.path === 'auth/reset-password') {
-        const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : '';
-        router.push(`/(auth)/reset-password${code ? `?code=${encodeURIComponent(code)}` : ''}`);
+        const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : undefined;
+        router.push({ pathname: '/(auth)/reset-password', params: code ? { code } : undefined });
       } else if (parsed.path === 'auth/callback') {
-        const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : '';
-        router.push(`/auth/callback${code ? `?code=${encodeURIComponent(code)}` : ''}`);
+        const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : undefined;
+        router.push({ pathname: '/auth/callback', params: code ? { code } : undefined });
       } else if (parsed.path?.startsWith('recipe/')) {
         const slug = parsed.path.replace('recipe/', '');
         if (slug) router.push(`/recipe/${slug}`);
