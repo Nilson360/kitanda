@@ -141,6 +141,9 @@ export function mapAuthError(locale: Locale, error: unknown): string {
   if (msg.includes('play services')) {
     return dict.playServices;
   }
+  if (msg.includes('google native unavailable')) {
+    return dict.googleUnavailable;
+  }
   return dict.default;
 }
 

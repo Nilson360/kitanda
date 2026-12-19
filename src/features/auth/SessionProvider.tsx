@@ -3,7 +3,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 import { isValidLocale } from '@/i18n';
 import type { Database } from '@/lib/database.types';
 import { unregisterPushToken } from '@/lib/push';
@@ -137,6 +137,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signInWithGoogle = useCallback(async (): Promise<{ cancelled?: boolean }> => {
+    if (Platform.OS === 'web' || !TurboModuleRegistry.get('RNGoogleSignin')) {
+      throw new Error('google native unavailable');
+    }
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { GoogleSignin, statusCodes } = require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
     try {

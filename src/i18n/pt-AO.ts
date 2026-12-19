@@ -495,6 +495,8 @@ export const ptAO = {
       network: 'Sem ligação à internet. Verifique a rede e tente de novo.',
       rateLimit: 'Muitas tentativas. Aguarde um momento e tente de novo.',
       playServices: 'Os Serviços Google Play não estão disponíveis neste aparelho.',
+      googleUnavailable:
+        'O início de sessão com o Google precisa de uma build nativa (expo-dev-client). Use email e palavra-passe no Expo Go.',
       default: 'Não foi possível concluir a operação. Tente de novo.',
     },
   },

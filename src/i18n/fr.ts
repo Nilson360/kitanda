@@ -496,6 +496,8 @@ export const fr: DeepStringRecord<typeof ptAO> = {
       network: 'Pas de connexion internet. Vérifiez votre réseau et réessayez.',
       rateLimit: 'Trop de tentatives. Patientez un instant et réessayez.',
       playServices: 'Les services Google Play ne sont pas disponibles sur cet appareil.',
+      googleUnavailable:
+        'La connexion avec Google nécessite un build natif (expo-dev-client). Utilisez l’email dans Expo Go.',
       default: 'Impossible de terminer l’opération. Veuillez réessayer.',
     },
   },
