@@ -1,0 +1,10 @@
+appId: ao.kitanda.app
+---
+- launchApp
+- tapOn: "Caderno"
+- tapOn: "Publicar uma receita"
+- assertVisible: "O prato"
+- tapOn: "Nome do prato"
+- inputText: "Calulu de família"
+- tapOn: "Continuar"
+- assertVisible: "Ingredientes"

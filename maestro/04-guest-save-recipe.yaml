@@ -1,0 +1,7 @@
+appId: ao.kitanda.app
+---
+- launchApp
+- tapOn: "Explorar sem conta"
+- tapOn: "Muamba de galinha"
+- tapOn: "Guardar no caderno"
+- assertVisible: "Todas as receitas de Angola, num só lugar"

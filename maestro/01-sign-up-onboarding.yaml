@@ -1,0 +1,14 @@
+appId: ao.kitanda.app
+---
+- launchApp
+- assertVisible: "Todas as receitas de Angola, num só lugar"
+- tapOn: "Criar conta com email"
+- inputText:
+    id: "name"
+    text: "Maria Teste"
+- tapOn: "Email"
+- inputText: "maria.teste@kitanda.ao"
+- tapOn: "Palavra-passe"
+- inputText: "Kitanda123"
+- tapOn: "Criar conta"
+- assertVisible: "Confirme o seu email"

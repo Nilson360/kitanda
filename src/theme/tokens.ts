@@ -1,0 +1,115 @@
+export const colors = {
+  red: '#CC092F',
+  redDark: '#A00724',
+  redDeep: '#7A0B21',
+  redTint: '#FBE4E7',
+  redSoftText: '#FFE3E8',
+  redMutedText: '#7A1A2B',
+  gold: '#FFCB00',
+  goldTint: '#FFF1C2',
+  goldText: '#5A4100',
+  goldIcon: '#8A6200',
+  goldBody: '#3D2E00',
+  goldDeepText: '#2E2300',
+  star: '#B08400',
+  danger: '#B00726',
+  ink: '#1C1410',
+  inkSoft: '#2E2520',
+  muted: '#4A3D33',
+  subtle: '#6B5B4E',
+  bg: '#FFFBF5',
+  surface: '#FFFFFF',
+  surfaceSunken: '#F1E7DC',
+  surfaceReadonly: '#F6EFE7',
+  line: '#EADFD3',
+  lineStrong: '#D9CFC4',
+  divider: '#EFE6DC',
+  checkboxOff: '#958475',
+  scrim: 'rgba(255,241,194,0.72)',
+  tabbarBg: 'rgba(255,255,255,0.88)',
+  stickyBg: 'rgba(255,251,245,0.94)',
+} as const;
+
+export const fonts = {
+  displaySemiBold: 'BricolageGrotesque_600SemiBold',
+  displayBold: 'BricolageGrotesque_700Bold',
+  displayExtraBold: 'BricolageGrotesque_800ExtraBold',
+  bodyRegular: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+  bodySemiBold: 'Inter_600SemiBold',
+  bodyBold: 'Inter_700Bold',
+} as const;
+
+export const radius = {
+  xs: 7,
+  sm: 12,
+  md: 14,
+  lg: 16,
+  xl: 18,
+  '2xl': 20,
+  '3xl': 22,
+  '4xl': 24,
+  sheet: 28,
+  tabbar: 34,
+  pill: 999,
+} as const;
+
+export const space = {
+  screenX: 20,
+  screenXAuth: 24,
+  sectionGap: 28,
+  cardPad: 16,
+  stackGap: 10,
+  chipGap: 8,
+} as const;
+
+export const size = {
+  touchMin: 44,
+  buttonH: 52,
+  buttonHS: 44,
+  chipH: 40,
+  chipHS: 36,
+  inputH: 52,
+  tabbarH: 68,
+  tabbarBottom: 24,
+  icon: 22,
+  iconS: 18,
+} as const;
+
+export const shadows = {
+  cardFloat: {
+    shadowColor: '#1C1410',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 4,
+  },
+  tabbar: {
+    shadowColor: '#1C1410',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 28,
+    elevation: 10,
+  },
+  sheet: {
+    shadowColor: '#1C1410',
+    shadowOffset: { width: 0, height: -10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 30,
+    elevation: 12,
+  },
+  onPhoto: {
+    shadowColor: '#1C1410',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  segmentedActive: {
+    shadowColor: '#1C1410',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+} as const;

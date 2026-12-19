@@ -1,0 +1,10 @@
+appId: ao.kitanda.app
+---
+- launchApp
+- tapOn: "Entrar"
+- tapOn: "Email"
+- inputText: "demo@kitanda.ao"
+- tapOn: "Palavra-passe"
+- inputText: "Kitanda123"
+- tapOn: "Entrar"
+- assertVisible: "Sem inspiração?"

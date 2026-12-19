@@ -1,0 +1,47 @@
+# Handoff reference package (excluded from git tracking)
+kitanda-handoff/
+kitanda-handoff.zip
+
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build folders
+ios/
+android/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+GoogleService-Info.plist
+google-services.json
+*.p8
+*.jks
+*.keystore
+*.mobileprovision
+
+# Supabase local temp
+supabase/.branches/
+supabase/.temp/
+
+# Testing / Coverage
+coverage/
+
+# Logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+_tmp_app/
+*.tsbuildinfo

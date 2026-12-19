@@ -1,0 +1,9 @@
+appId: ao.kitanda.app
+---
+- launchApp
+- tapOn: "Definições"
+- tapOn: "A minha conta e sessão"
+- tapOn: "Apagar conta"
+- assertVisible: "Apagar a sua conta?"
+- inputText: "APAGAR"
+- assertVisible: "Apagar definitivamente"

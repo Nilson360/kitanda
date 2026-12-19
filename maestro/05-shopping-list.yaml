@@ -1,0 +1,10 @@
+appId: ao.kitanda.app
+---
+- launchApp
+- tapOn: "Muamba de galinha"
+- tapOn: "Ver os ingredientes"
+- tapOn: "50 pessoas"
+- assertVisible: "18,8 kg"
+- assertVisible: "3,1 l"
+- assertVisible: "q.b."
+- tapOn: "Juntar à lista de compras"

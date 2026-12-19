@@ -1,0 +1,17 @@
+appId: ao.kitanda.app
+---
+- launchApp
+- tapOn: "Explorar sem conta"
+- tapOn: "Definições"
+- tapOn: "Idioma"
+- tapOn: "English"
+- assertVisible: "Settings"
+- tapOn: "Language"
+- tapOn: "Français"
+- assertVisible: "Réglages"
+- tapOn: "Langue"
+- tapOn: "Español"
+- assertVisible: "Ajustes"
+- tapOn: "Idioma"
+- tapOn: "Português (Angola)"
+- assertVisible: "Definições"
