@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, KitandaLogo, PotIcon } from '@/components';
+import { Button, GoogleLogo, KitandaLogo, PotIcon } from '@/components';
 import { useSession } from '@/features/auth/SessionProvider';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { usePrefsStore } from '@/stores/prefsStore';
@@ -86,7 +86,8 @@ export default function WelcomeScreen() {
         {/* Branded cover area */}
         <View
           style={{
-            height: 300,
+            height: 260 + insets.top,
+            paddingTop: insets.top,
             backgroundColor: colors.redTint,
             alignItems: 'center',
             justifyContent: 'center',
@@ -177,6 +178,7 @@ export default function WelcomeScreen() {
               title={t('auth.continueGoogle')}
               variant="outline-ink"
               fullWidth
+              icon={<GoogleLogo size={18} />}
               loading={busyProvider === 'google'}
               onPress={handleGoogle}
             />

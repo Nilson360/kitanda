@@ -359,12 +359,14 @@ export default function SearchScreen() {
                   flexDirection: 'row',
                   alignItems: 'baseline',
                   justifyContent: 'space-between',
+                  gap: 12,
                   paddingHorizontal: 20,
                 }}
               >
                 <Text
                   accessibilityRole="header"
                   style={{
+                    flex: 1,
                     fontFamily: fonts.displayBold,
                     fontSize: 21,
                     color: colors.ink,
@@ -420,6 +422,16 @@ export default function SearchScreen() {
                 </Text>
                 {searchQuery.isLoading ? (
                   <RecipeListSkeleton count={3} />
+                ) : searchQuery.isError ? (
+                  <NoticeCard tone="red" body={t('common.errorGeneric')}>
+                    <Button
+                      title={t('common.retry')}
+                      size="sm"
+                      variant="secondary"
+                      onPress={() => searchQuery.refetch()}
+                      style={{ marginTop: 10, alignSelf: 'flex-start' }}
+                    />
+                  </NoticeCard>
                 ) : results.length === 0 ? (
                   <NoticeCard
                     tone="gold"
@@ -472,42 +484,45 @@ export default function SearchScreen() {
               >
                 {t('search.byMeal')}
               </Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                {MEAL_CARDS.map(({ id, tone }) => (
-                  <Pressable
-                    key={id}
-                    accessibilityRole="button"
-                    onPress={() => router.push(`/category/${id}`)}
-                    style={({ pressed }) => ({
-                      width: '48%',
-                      flexGrow: 1,
-                      padding: 14,
-                      borderRadius: 18,
-                      backgroundColor: tone === 'gold' ? colors.goldTint : colors.redTint,
-                      opacity: pressed ? 0.78 : 1,
-                    })}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: fonts.bodyBold,
-                        fontSize: 15,
-                        color: colors.ink,
-                      }}
-                    >
-                      {mealLabel(id)}
-                    </Text>
-                    <Text
-                      style={{
-                        marginTop: 4,
-                        fontFamily: fonts.bodyRegular,
-                        fontSize: 12,
-                        lineHeight: 17,
-                        color: tone === 'gold' ? colors.goldText : colors.redMutedText,
-                      }}
-                    >
-                      {mealHint(id)}
-                    </Text>
-                  </Pressable>
+              <View style={{ gap: 10 }}>
+                {[0, 2, 4].map((startIdx) => (
+                  <View key={startIdx} style={{ flexDirection: 'row', gap: 10 }}>
+                    {MEAL_CARDS.slice(startIdx, startIdx + 2).map(({ id, tone }) => (
+                      <Pressable
+                        key={id}
+                        accessibilityRole="button"
+                        onPress={() => router.push(`/category/${id}`)}
+                        style={({ pressed }) => ({
+                          flex: 1,
+                          padding: 14,
+                          borderRadius: 18,
+                          backgroundColor: tone === 'gold' ? colors.goldTint : colors.redTint,
+                          opacity: pressed ? 0.78 : 1,
+                        })}
+                      >
+                        <Text
+                          style={{
+                            fontFamily: fonts.bodyBold,
+                            fontSize: 15,
+                            color: colors.ink,
+                          }}
+                        >
+                          {mealLabel(id)}
+                        </Text>
+                        <Text
+                          style={{
+                            marginTop: 4,
+                            fontFamily: fonts.bodyRegular,
+                            fontSize: 12,
+                            lineHeight: 17,
+                            color: tone === 'gold' ? colors.goldText : colors.redMutedText,
+                          }}
+                        >
+                          {mealHint(id)}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
                 ))}
               </View>
             </View>

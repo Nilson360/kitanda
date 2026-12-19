@@ -2,12 +2,12 @@ import { Image } from 'expo-image';
 import { ChevronLeft, Images, Share2, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import {
-  Dimensions,
   FlatList,
   Modal,
   Pressable,
   ScrollView,
   Text,
+  useWindowDimensions,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -24,8 +24,6 @@ export interface GalleryPhoto {
   caption?: string | null;
 }
 
-const SCREEN_W = Dimensions.get('window').width;
-
 export function Gallery({
   photos,
   title,
@@ -39,11 +37,12 @@ export function Gallery({
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [activeIndex, setActiveIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const idx = Math.round(e.nativeEvent.contentOffset.x / SCREEN_W);
+    const idx = Math.round(e.nativeEvent.contentOffset.x / screenWidth);
     if (idx !== activeIndex && idx >= 0 && idx < photos.length) {
       setActiveIndex(idx);
     }
@@ -60,10 +59,13 @@ export function Gallery({
           keyExtractor={(item) => item.id}
           onMomentumScrollEnd={handleScroll}
           renderItem={({ item }) => (
-            <Pressable onPress={() => setFullscreen(true)} style={{ width: SCREEN_W, height: 340 }}>
+            <Pressable
+              onPress={() => setFullscreen(true)}
+              style={{ width: screenWidth, height: 340 }}
+            >
               <Image
                 source={{ uri: item.url }}
-                style={{ width: SCREEN_W, height: 340 }}
+                style={{ width: screenWidth, height: 340 }}
                 contentFit="cover"
                 cachePolicy="memory-disk"
                 accessibilityLabel={item.caption ?? title}
@@ -185,7 +187,7 @@ export function Gallery({
             {photos[activeIndex] ? (
               <Image
                 source={{ uri: photos[activeIndex].url }}
-                style={{ width: SCREEN_W, height: '80%' }}
+                style={{ width: screenWidth, height: screenHeight * 0.8 }}
                 contentFit="contain"
                 cachePolicy="memory-disk"
                 accessibilityLabel={photos[activeIndex].caption ?? title}

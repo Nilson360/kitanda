@@ -5,7 +5,9 @@ import { ChevronRight, User } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import {
+  AppleLogo,
   Button,
+  GoogleLogo,
   HeaderBar,
   Sheet,
   Tag,
@@ -204,8 +206,10 @@ export default function AccountScreen() {
             marginHorizontal: 20,
             marginBottom: 8,
             fontFamily: fonts.bodyBold,
-            fontSize: 13,
-            color: colors.muted,
+            fontSize: 12,
+            letterSpacing: 0.6,
+            textTransform: 'uppercase',
+            color: colors.subtle,
           }}
         >
           {t('account.sectionAccess')}
@@ -224,13 +228,14 @@ export default function AccountScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/(auth)/reset-password')}
-              style={{
+              style={({ pressed }) => ({
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 minHeight: 56,
                 paddingHorizontal: 16,
-              }}
+                backgroundColor: pressed ? colors.surfaceReadonly : colors.surface,
+              })}
             >
               <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 15, color: colors.ink }}>
                 {t('account.passwordLabel')}
@@ -251,9 +256,12 @@ export default function AccountScreen() {
               borderTopColor: colors.divider,
             }}
           >
-            <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 15, color: colors.ink }}>
-              {t('account.appleLabel')}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <AppleLogo size={18} />
+              <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 15, color: colors.ink }}>
+                {t('account.appleLabel')}
+              </Text>
+            </View>
             {hasApple ? (
               <Tag label={t('account.linked')} variant="gold" />
             ) : (
@@ -271,9 +279,12 @@ export default function AccountScreen() {
               borderTopColor: colors.divider,
             }}
           >
-            <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 15, color: colors.ink }}>
-              {t('account.googleLabel')}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <GoogleLogo size={18} />
+              <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 15, color: colors.ink }}>
+                {t('account.googleLabel')}
+              </Text>
+            </View>
             {hasGoogle ? (
               <Tag label={t('account.linked')} variant="gold" />
             ) : (
@@ -289,8 +300,10 @@ export default function AccountScreen() {
             marginHorizontal: 20,
             marginBottom: 8,
             fontFamily: fonts.bodyBold,
-            fontSize: 13,
-            color: colors.muted,
+            fontSize: 12,
+            letterSpacing: 0.6,
+            textTransform: 'uppercase',
+            color: colors.subtle,
           }}
         >
           {t('account.sectionData')}
@@ -313,13 +326,14 @@ export default function AccountScreen() {
               );
               showToast({ message: t('account.exportDataBody'), variant: 'info' });
             }}
-            style={{
+            style={({ pressed }) => ({
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
               minHeight: 56,
               paddingHorizontal: 16,
-            }}
+              backgroundColor: pressed ? colors.surfaceReadonly : colors.surface,
+            })}
           >
             <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 15, color: colors.ink }}>
               {t('account.exportData')}

@@ -1,7 +1,8 @@
 import * as Application from 'expo-application';
+import { Image } from 'expo-image';
 import * as Localization from 'expo-localization';
 import { useRouter } from 'expo-router';
-import { Check, ChevronRight, User } from 'lucide-react-native';
+import { ChevronRight, User } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import {
   Chip,
   Segmented,
   Sheet,
+  SheetOptionRow,
   Stepper,
   Toggle,
 } from '@/components';
@@ -18,8 +20,9 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { useUpdateNotificationPrefs } from '@/features/notifications/queries';
 import type { Locale } from '@/i18n';
 import { useTranslation } from '@/i18n/I18nProvider';
-import { buildTimeSlots, formatServings } from '@/lib/format';
+import { buildTimeSlots, formatServings, getStoragePublicUrl } from '@/lib/format';
 import { hasPushPermission, registerPushToken, requestPushPermission } from '@/lib/push';
+import { SUPABASE_URL } from '@/lib/supabase';
 import { usePrefsStore, type AppearancePref } from '@/stores/prefsStore';
 import { useToastStore } from '@/stores/toastStore';
 import { colors, fonts } from '@/theme/tokens';
@@ -45,6 +48,7 @@ export default function SettingsScreen() {
     setLocale,
     localeOptions,
     regionName,
+    regionProvincesText,
     dietaryLabel,
   } = useTranslation();
   const { user, profile, notificationPrefs, isGuest, refreshProfile } = useSession();
@@ -145,6 +149,10 @@ export default function SettingsScreen() {
   };
 
   const version = Application.nativeApplicationVersion ?? '1.0.0';
+  const avatarUrl = getStoragePublicUrl(SUPABASE_URL, 'avatars', profile?.avatar_path, {
+    width: 160,
+    quality: 80,
+  });
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -167,59 +175,67 @@ export default function SettingsScreen() {
           {t('settings.title')}
         </Text>
 
-        {/* Profile / Guest card */}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            isGuest ? router.push('/(auth)/welcome?modal=1') : router.push('/account')
-          }
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 14,
-            marginHorizontal: 20,
-            padding: 14,
-            borderRadius: 20,
-            backgroundColor: colors.surface,
-            borderWidth: 1,
-            borderColor: colors.line,
-          }}
-        >
-          <View
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 28,
-              backgroundColor: colors.red,
+        {/* Signed-in Profile card (hidden for guests to avoid duplicate CTA) */}
+        {!isGuest ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/account')}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
-            }}
+              gap: 14,
+              marginHorizontal: 20,
+              padding: 14,
+              borderRadius: 20,
+              backgroundColor: pressed ? colors.surfaceReadonly : colors.surface,
+              borderWidth: 1,
+              borderColor: colors.line,
+            })}
           >
-            <User size={26} color={colors.surface} strokeWidth={2} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: colors.ink }}>
-              {isGuest
-                ? t('settings.guestCardTitle')
-                : profile?.display_name || user?.email || t('account.title')}
-            </Text>
-            <Text
+            <View
               style={{
-                marginTop: 2,
-                fontFamily: fonts.bodyRegular,
-                fontSize: 13,
-                color: colors.subtle,
+                width: 56,
+                height: 56,
+                borderRadius: 28,
+                backgroundColor: colors.red,
+                overflow: 'hidden',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              {isGuest
-                ? t('settings.guestCardSub')
-                : isPro
-                  ? t('settings.profilePro')
-                  : t('settings.profileHome')}
-            </Text>
-          </View>
-          <ChevronRight size={22} color={colors.red} strokeWidth={2} />
-        </Pressable>
+              {avatarUrl ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={{ width: 56, height: 56 }}
+                  contentFit="cover"
+                  accessibilityLabel={profile?.display_name ?? t('account.title')}
+                />
+              ) : (
+                <User size={26} color={colors.surface} strokeWidth={2} />
+              )}
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text
+                style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: colors.ink }}
+                numberOfLines={1}
+              >
+                {profile?.display_name || user?.email || t('account.title')}
+              </Text>
+              <Text
+                style={{
+                  marginTop: 2,
+                  fontFamily: fonts.bodyRegular,
+                  fontSize: 13,
+                  color: colors.subtle,
+                }}
+                numberOfLines={1}
+              >
+                {isPro ? t('settings.profileProEdit') : t('settings.profileHomeEdit')}
+              </Text>
+            </View>
+            <ChevronRight size={22} color={colors.red} strokeWidth={2} />
+          </Pressable>
+        ) : null}
 
         {/* Signed-in sections */}
         {!isGuest ? (
@@ -350,10 +366,11 @@ export default function SettingsScreen() {
             <Segmented<AppearancePref>
               value={appearance}
               onChange={(val) => {
-                setAppearance(val);
                 if (val === 'escuro') {
                   showToast({ message: t('settings.themeLightOnlyNote'), variant: 'info' });
+                  return;
                 }
+                setAppearance(val);
               }}
               options={[
                 { value: 'claro', label: t('settings.themeLight') },
@@ -370,29 +387,34 @@ export default function SettingsScreen() {
           <RowButton
             label={t('settings.units')}
             value={t('settings.unitsMetric')}
+            showChevron={false}
+            disabled
             onPress={() => {}}
           />
-          <RowButton
-            label={t('settings.offlineRecipes')}
-            value={offlineSavedOnly ? t('settings.offlineSaved') : t('settings.offlineOff')}
-            onPress={() => setOfflineSavedOnly(!offlineSavedOnly)}
-          />
+          {!isGuest ? (
+            <RowButton
+              label={t('settings.offlineRecipes')}
+              value={offlineSavedOnly ? t('settings.offlineSaved') : t('settings.offlineOff')}
+              onPress={() => setOfflineSavedOnly(!offlineSavedOnly)}
+            />
+          ) : null}
         </Card>
 
         {/* MAIS */}
         <SectionHeader title={t('settings.sectionMore')} />
         <Card>
-          <RowButton
-            label={t('settings.shareRecipe')}
-            onPress={() =>
-              isGuest ? router.push('/(auth)/welcome?modal=1') : router.push('/publish')
-            }
-            first
-            redChevron
-          />
+          {!isGuest ? (
+            <RowButton
+              label={t('settings.shareRecipe')}
+              onPress={() => router.push('/publish')}
+              first
+              redChevron
+            />
+          ) : null}
           <RowButton
             label={t('settings.helpAndContact')}
             onPress={() => Linking.openURL('mailto:ola@kitanda.ao').catch(() => {})}
+            first={isGuest}
             redChevron
           />
           <RowButton
@@ -412,7 +434,7 @@ export default function SettingsScreen() {
         <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
           <Button
             title={isGuest ? t('settings.signInOrCreate') : t('settings.accountButton')}
-            variant="surface"
+            variant={isGuest ? 'primary' : 'outline-line'}
             fullWidth
             onPress={() =>
               isGuest ? router.push('/(auth)/welcome?modal=1') : router.push('/account')
@@ -440,52 +462,15 @@ export default function SettingsScreen() {
         title={t('settings.languageTitle')}
       >
         <View style={{ gap: 8 }}>
-          {localeOptions.map((opt) => {
-            const active = opt.code === locale;
-            return (
-              <Pressable
-                key={opt.code}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => handleSelectLanguage(opt.code)}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  minHeight: 54,
-                  paddingHorizontal: 16,
-                  borderRadius: 16,
-                  borderWidth: active ? 1.5 : 1,
-                  borderColor: active ? colors.red : colors.line,
-                  backgroundColor: active ? colors.redTint : colors.surface,
-                }}
-              >
-                <View>
-                  <Text
-                    style={{
-                      fontFamily: active ? fonts.bodyBold : fonts.bodySemiBold,
-                      fontSize: 16,
-                      color: active ? colors.redDark : colors.ink,
-                    }}
-                  >
-                    {opt.nativeLabel}
-                  </Text>
-                  {opt.label !== opt.nativeLabel ? (
-                    <Text
-                      style={{
-                        fontFamily: fonts.bodyRegular,
-                        fontSize: 12,
-                        color: colors.subtle,
-                      }}
-                    >
-                      {opt.label}
-                    </Text>
-                  ) : null}
-                </View>
-                {active ? <Check size={20} color={colors.red} strokeWidth={2.5} /> : null}
-              </Pressable>
-            );
-          })}
+          {localeOptions.map((opt) => (
+            <SheetOptionRow
+              key={opt.code}
+              title={opt.nativeLabel}
+              subtitle={opt.label !== opt.nativeLabel ? opt.label : undefined}
+              selected={opt.code === locale}
+              onPress={() => handleSelectLanguage(opt.code)}
+            />
+          ))}
         </View>
       </Sheet>
 
@@ -496,25 +481,23 @@ export default function SettingsScreen() {
         title={t('settings.myRegion')}
       >
         <View style={{ gap: 8 }}>
-          {REGION_IDS.map((rid) => {
-            const active = profile?.region_id === rid;
-            return (
-              <Chip
-                key={rid}
-                label={regionName(rid)}
-                selected={active}
-                onPress={async () => {
-                  setRegionSheet(false);
-                  if (!user) return;
-                  await updateProfile.mutateAsync({
-                    userId: user.id,
-                    patch: { region_id: rid },
-                  });
-                  await refreshProfile();
-                }}
-              />
-            );
-          })}
+          {REGION_IDS.map((rid) => (
+            <SheetOptionRow
+              key={rid}
+              title={regionName(rid)}
+              subtitle={regionProvincesText(rid)}
+              selected={profile?.region_id === rid}
+              onPress={async () => {
+                setRegionSheet(false);
+                if (!user) return;
+                await updateProfile.mutateAsync({
+                  userId: user.id,
+                  patch: { region_id: rid },
+                });
+                await refreshProfile();
+              }}
+            />
+          ))}
         </View>
       </Sheet>
 
@@ -614,7 +597,9 @@ function SectionHeader({ title }: { title: string }) {
         marginHorizontal: 20,
         marginBottom: 8,
         fontFamily: fonts.bodyBold,
-        fontSize: 13,
+        fontSize: 12,
+        letterSpacing: 0.6,
+        textTransform: 'uppercase',
         color: colors.subtle,
       }}
     >
@@ -646,42 +631,75 @@ function RowButton({
   onPress,
   first = false,
   redChevron = false,
+  showChevron = true,
+  disabled = false,
 }: {
   label: string;
   value?: string;
   onPress: () => void;
   first?: boolean;
   redChevron?: boolean;
+  showChevron?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={disabled ? 'text' : 'button'}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: 12,
         minHeight: 52,
+        paddingVertical: 12,
         paddingHorizontal: 16,
         borderTopWidth: first ? 0 : 1,
         borderTopColor: colors.divider,
-        opacity: pressed ? 0.72 : 1,
+        backgroundColor: !disabled && pressed ? colors.surfaceReadonly : colors.surface,
       })}
     >
-      <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 15, color: colors.ink }}>
+      <Text
+        style={{
+          flex: 1,
+          flexShrink: 1,
+          fontFamily: fonts.bodyRegular,
+          fontSize: 15,
+          color: colors.ink,
+        }}
+      >
         {label}
       </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4,
+          maxWidth: '50%',
+          flexShrink: 0,
+        }}
+      >
         {value ? (
-          <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 14, color: colors.subtle }}>
+          <Text
+            style={{
+              fontFamily: fonts.bodyRegular,
+              fontSize: 14,
+              color: colors.subtle,
+              flexShrink: 1,
+            }}
+            numberOfLines={1}
+          >
             {value}
           </Text>
         ) : null}
-        <ChevronRight
-          size={18}
-          color={redChevron ? colors.red : colors.subtle}
-          strokeWidth={2}
-        />
+        {showChevron ? (
+          <ChevronRight
+            size={18}
+            color={redChevron ? colors.red : colors.subtle}
+            strokeWidth={2}
+          />
+        ) : null}
       </View>
     </Pressable>
   );

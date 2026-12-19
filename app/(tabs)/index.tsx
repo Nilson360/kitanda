@@ -253,6 +253,8 @@ export default function HomeScreen() {
             onSelectMeal={handleSelectMeal}
             suggestion={sugCard}
             loading={suggestionQuery.isLoading || suggestionQuery.isFetching}
+            error={suggestionQuery.isError}
+            onRetry={() => suggestionQuery.refetch()}
             onAnotherIdea={handleAnotherIdea}
             onViewRecipe={() => {
               if (suggestionQuery.data?.slug) {
@@ -275,56 +277,59 @@ export default function HomeScreen() {
           >
             {t('home.forEveryMoment')}
           </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            {MEAL_GRID.map(({ id, Icon, tone }) => (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityLabel={mealLabel(id)}
-                onPress={() => router.push(`/category/${id}`)}
-                style={({ pressed }) => ({
-                  width: '31.3%',
-                  flexGrow: 1,
-                  alignItems: 'center',
-                  gap: 8,
-                  paddingVertical: 14,
-                  paddingHorizontal: 6,
-                  borderRadius: 18,
-                  backgroundColor: colors.surface,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                  opacity: pressed ? 0.78 : 1,
-                })}
-              >
-                <View
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 22,
-                    backgroundColor: tone === 'gold' ? colors.goldTint : colors.redTint,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon
-                    size={22}
-                    color={tone === 'gold' ? colors.goldIcon : colors.red}
-                    strokeWidth={2}
-                  />
-                </View>
-                <Text
-                  style={{
-                    fontFamily: fonts.bodySemiBold,
-                    fontSize: 13,
-                    color: colors.ink,
-                    textAlign: 'center',
-                  }}
-                  numberOfLines={2}
-                  maxFontSizeMultiplier={1.3}
-                >
-                  {mealLabel(id)}
-                </Text>
-              </Pressable>
+          <View style={{ gap: 10 }}>
+            {[MEAL_GRID.slice(0, 3), MEAL_GRID.slice(3, 6)].map((row, rowIdx) => (
+              <View key={rowIdx} style={{ flexDirection: 'row', gap: 10 }}>
+                {row.map(({ id, Icon, tone }) => (
+                  <Pressable
+                    key={id}
+                    accessibilityRole="button"
+                    accessibilityLabel={mealLabel(id)}
+                    onPress={() => router.push(`/category/${id}`)}
+                    style={({ pressed }) => ({
+                      flex: 1,
+                      alignItems: 'center',
+                      gap: 8,
+                      paddingVertical: 14,
+                      paddingHorizontal: 6,
+                      borderRadius: 18,
+                      backgroundColor: colors.surface,
+                      borderWidth: 1,
+                      borderColor: colors.line,
+                      opacity: pressed ? 0.78 : 1,
+                    })}
+                  >
+                    <View
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 22,
+                        backgroundColor: tone === 'gold' ? colors.goldTint : colors.redTint,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Icon
+                        size={22}
+                        color={tone === 'gold' ? colors.goldIcon : colors.red}
+                        strokeWidth={2}
+                      />
+                    </View>
+                    <Text
+                      style={{
+                        fontFamily: fonts.bodySemiBold,
+                        fontSize: 13,
+                        color: colors.ink,
+                        textAlign: 'center',
+                      }}
+                      numberOfLines={2}
+                      maxFontSizeMultiplier={1.3}
+                    >
+                      {mealLabel(id)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
             ))}
           </View>
         </View>
@@ -407,30 +412,44 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
-          >
-            {juices.isLoading
-              ? Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} width={140} height={190} radius={18} />
-                ))
-              : (juices.data ?? []).map((item, i) => (
-                  <RecipeTile
-                    key={item.id}
-                    title={item.title ?? ''}
-                    meta={item.summary ?? undefined}
-                    tint={i % 2 === 0 ? 'gold' : 'red'}
-                    imageUrl={getStoragePublicUrl(SUPABASE_URL, 'recipe-photos', item.cover_path, {
-                      width: 360,
-                      quality: 75,
-                    })}
-                    onPress={() => router.push(`/recipe/${item.slug}`)}
-                    style={{ width: 140 }}
-                  />
-                ))}
-          </ScrollView>
+          {juices.isError ? (
+            <View style={{ paddingHorizontal: 20 }}>
+              <NoticeCard tone="red" body={t('common.errorGeneric')}>
+                <Button
+                  title={t('common.retry')}
+                  variant="secondary"
+                  size="sm"
+                  onPress={() => juices.refetch()}
+                  style={{ marginTop: 10, alignSelf: 'flex-start' }}
+                />
+              </NoticeCard>
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+            >
+              {juices.isLoading
+                ? Array.from({ length: 3 }).map((_, i) => (
+                    <Skeleton key={i} width={140} height={190} radius={18} />
+                  ))
+                : (juices.data ?? []).map((item, i) => (
+                    <RecipeTile
+                      key={item.id}
+                      title={item.title ?? ''}
+                      meta={item.summary ?? undefined}
+                      tint={i % 2 === 0 ? 'gold' : 'red'}
+                      imageUrl={getStoragePublicUrl(SUPABASE_URL, 'recipe-photos', item.cover_path, {
+                        width: 360,
+                        quality: 75,
+                      })}
+                      onPress={() => router.push(`/recipe/${item.slug}`)}
+                      style={{ width: 140 }}
+                    />
+                  ))}
+            </ScrollView>
+          )}
         </View>
 
         {/* Cozinha de cada região */}

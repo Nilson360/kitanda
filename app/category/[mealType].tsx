@@ -1,15 +1,17 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SlidersHorizontal } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import {
   Button,
   Chip,
   EmptyState,
   HeaderBar,
+  NoticeCard,
   RecipeListSkeleton,
   RecipeTile,
   Sheet,
+  SheetOptionRow,
   TabBar,
 } from '@/components';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -24,6 +26,8 @@ type SortKey = 'popular' | 'quick' | 'recent';
 export default function CategoryScreen() {
   const { mealType } = useLocalSearchParams<{ mealType: string }>();
   const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
+  const tileWidth = (screenWidth - 40 - 12) / 2;
   const { t, locale, mealLabel, regionName, difficultyLabel } = useTranslation();
   const { profile, isGuest } = useSession();
 
@@ -179,7 +183,7 @@ export default function CategoryScreen() {
                 quality: 75,
               })}
               onPress={() => router.push(`/recipe/${item.slug}`)}
-              style={{ flex: 1 }}
+              style={{ width: tileWidth }}
             />
           );
         }}
@@ -187,6 +191,18 @@ export default function CategoryScreen() {
           query.isLoading ? (
             <View style={{ paddingHorizontal: 20 }}>
               <RecipeListSkeleton count={4} />
+            </View>
+          ) : query.isError ? (
+            <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+              <NoticeCard tone="red" body={t('common.errorGeneric')}>
+                <Button
+                  title={t('common.retry')}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => query.refetch()}
+                  style={{ marginTop: 10, alignSelf: 'flex-start' }}
+                />
+              </NoticeCard>
             </View>
           ) : (
             <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
@@ -244,9 +260,9 @@ export default function CategoryScreen() {
               ['recent', t('category.sortRecent')],
             ] as [SortKey, string][]
           ).map(([key, label]) => (
-            <Chip
+            <SheetOptionRow
               key={key}
-              label={label}
+              title={label}
               selected={sort === key}
               onPress={() => {
                 setSort(key);

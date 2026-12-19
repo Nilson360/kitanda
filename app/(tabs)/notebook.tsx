@@ -21,6 +21,7 @@ import {
   RecipeRow,
   Segmented,
   Sheet,
+  SheetOptionRow,
   Tag,
   TextField,
 } from '@/components';
@@ -77,34 +78,37 @@ export default function NotebookScreen() {
 
   if (isGuest) {
     return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.bg,
-          paddingTop: insets.top + 16,
-          paddingHorizontal: 20,
-        }}
-      >
-        <Text
-          accessibilityRole="header"
-          style={{
-            fontFamily: fonts.displayBold,
-            fontSize: 30,
-            letterSpacing: -0.6,
-            color: colors.ink,
-            marginBottom: 24,
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingTop: insets.top + 8,
+            paddingHorizontal: 20,
+            paddingBottom: 120,
           }}
         >
-          {t('notebook.title')}
-        </Text>
-        <EmptyState
-          tone="gold"
-          icon={<Bookmark size={32} color={colors.red} strokeWidth={1.8} />}
-          title={t('notebook.guestTitle')}
-          body={t('notebook.guestBody')}
-          actionTitle={t('notebook.guestCta')}
-          onAction={() => router.push('/(auth)/welcome?modal=1')}
-        />
+          <Text
+            accessibilityRole="header"
+            style={{
+              fontFamily: fonts.displayBold,
+              fontSize: 30,
+              letterSpacing: -0.6,
+              color: colors.ink,
+              paddingTop: 4,
+              marginBottom: 24,
+            }}
+          >
+            {t('notebook.title')}
+          </Text>
+          <EmptyState
+            tone="gold"
+            icon={<Bookmark size={32} color={colors.red} strokeWidth={1.8} />}
+            title={t('notebook.guestTitle')}
+            body={t('notebook.guestBody')}
+            actionTitle={t('notebook.guestCta')}
+            onAction={() => router.push('/(auth)/welcome?modal=1')}
+          />
+        </ScrollView>
       </View>
     );
   }
@@ -674,41 +678,50 @@ export default function NotebookScreen() {
         title={t('notebook.moveToFolderTitle')}
       >
         <View style={{ gap: 8 }}>
-          <Chip
-            label={t('notebook.noFolder')}
-            selected={false}
-            onPress={() => {
-              if (user && moveRecipeId) {
-                moveToFolder.mutate({
-                  userId: user.id,
-                  recipeId: moveRecipeId,
-                  folderId: null,
-                });
-              }
-              setMoveRecipeId(null);
-            }}
-          />
-          {folders.map((folder) => (
-            <Chip
-              key={folder.id}
-              label={folder.name}
-              selected={false}
-              onPress={() => {
-                if (user && moveRecipeId) {
-                  moveToFolder.mutate({
-                    userId: user.id,
-                    recipeId: moveRecipeId,
-                    folderId: folder.id,
-                  });
-                  showToast({
-                    message: t('notebook.movedToFolder', { folder: folder.name }),
-                    variant: 'info',
-                  });
-                }
-                setMoveRecipeId(null);
-              }}
-            />
-          ))}
+          {(() => {
+            const activeFolderId =
+              (savedQuery.data ?? []).find((entry) => entry.recipe?.id === moveRecipeId)
+                ?.folder_id ?? null;
+            return (
+              <>
+                <SheetOptionRow
+                  title={t('notebook.noFolder')}
+                  selected={activeFolderId === null}
+                  onPress={() => {
+                    if (user && moveRecipeId) {
+                      moveToFolder.mutate({
+                        userId: user.id,
+                        recipeId: moveRecipeId,
+                        folderId: null,
+                      });
+                    }
+                    setMoveRecipeId(null);
+                  }}
+                />
+                {folders.map((folder) => (
+                  <SheetOptionRow
+                    key={folder.id}
+                    title={folder.name}
+                    selected={activeFolderId === folder.id}
+                    onPress={() => {
+                      if (user && moveRecipeId) {
+                        moveToFolder.mutate({
+                          userId: user.id,
+                          recipeId: moveRecipeId,
+                          folderId: folder.id,
+                        });
+                        showToast({
+                          message: t('notebook.movedToFolder', { folder: folder.name }),
+                          variant: 'info',
+                        });
+                      }
+                      setMoveRecipeId(null);
+                    }}
+                  />
+                ))}
+              </>
+            );
+          })()}
         </View>
       </Sheet>
     </View>

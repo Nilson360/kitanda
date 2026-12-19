@@ -15,6 +15,7 @@ export type ButtonVariant =
   | 'secondary'
   | 'gold'
   | 'outline-ink'
+  | 'outline-line'
   | 'ghost'
   | 'danger'
   | 'surface';
@@ -65,6 +66,12 @@ export function Button({
       bg: colors.surface,
       text: colors.ink,
       border: colors.ink,
+      borderWidth: 1.5,
+    },
+    'outline-line': {
+      bg: colors.surface,
+      text: colors.ink,
+      border: colors.line,
       borderWidth: 1.5,
     },
     surface: {
@@ -124,6 +131,7 @@ export function Button({
               fontFamily: size === 'sm' ? fonts.bodySemiBold : fonts.bodyBold,
               fontSize: size === 'sm' ? 14 : 16,
               color: p.text,
+              flexShrink: 1,
             }}
             numberOfLines={1}
             maxFontSizeMultiplier={1.4}

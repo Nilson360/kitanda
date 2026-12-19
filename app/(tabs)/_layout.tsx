@@ -1,32 +1,26 @@
-import { Tabs, usePathname, useRouter } from 'expo-router';
+import { Tabs } from 'expo-router';
 import React from 'react';
 import { TabBar, type TabKey } from '@/components';
-
-function resolveActiveTab(pathname: string): TabKey {
-  if (pathname.includes('/search')) return 'search';
-  if (pathname.includes('/regions')) return 'regions';
-  if (pathname.includes('/notebook')) return 'notebook';
-  if (pathname.includes('/settings')) return 'settings';
-  return 'index';
-}
+import { colors } from '@/theme/tokens';
 
 export default function TabsLayout() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const activeTab = resolveActiveTab(pathname);
-
-  const handleSelect = (tab: TabKey) => {
-    if (tab === 'index') router.navigate('/(tabs)');
-    else if (tab === 'search') router.navigate('/(tabs)/search');
-    else if (tab === 'regions') router.navigate('/(tabs)/regions');
-    else if (tab === 'notebook') router.navigate('/(tabs)/notebook');
-    else router.navigate('/(tabs)/settings');
-  };
-
   return (
     <Tabs
-      screenOptions={{ headerShown: false }}
-      tabBar={() => <TabBar activeTab={activeTab} onSelect={handleSelect} />}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}
+      tabBar={({ state, navigateToTab }) => {
+        const current = (state.routes[state.index]?.name as TabKey) ?? 'index';
+        return (
+          <TabBar
+            activeTab={current}
+            onSelect={(tab) => {
+              const target = state.routes.find((r) => r.name === tab);
+              if (target) {
+                navigateToTab(target.key);
+              }
+            }}
+          />
+        );
+      }}
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="search" />

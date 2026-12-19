@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import {
   Button,
+  HeaderBar,
   ProgressBar,
   Skeleton,
   StepCard,
@@ -117,24 +118,31 @@ export default function CookScreen() {
 
   if (recipeQuery.isLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, padding: 20, gap: 16 }}>
-        <Skeleton height={56} />
-        <Skeleton height={300} radius={24} />
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <HeaderBar
+          title={t('cook.title')}
+          onBack={() => router.back()}
+          backLabel={t('common.back')}
+        />
+        <View style={{ padding: 20, gap: 16 }}>
+          <Skeleton height={56} />
+          <Skeleton height={300} radius={24} />
+        </View>
       </View>
     );
   }
 
   if (!recipe || steps.length === 0) {
     return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.bg,
-          justifyContent: 'center',
-          padding: 24,
-        }}
-      >
-        <Button title={t('common.back')} onPress={() => router.back()} />
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <HeaderBar
+          title={t('cook.title')}
+          onBack={() => router.back()}
+          backLabel={t('common.back')}
+        />
+        <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+          <Button title={t('common.back')} onPress={() => router.back()} />
+        </View>
       </View>
     );
   }
@@ -188,44 +196,12 @@ export default function CookScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View
-        style={{
-          paddingTop: 52,
-          paddingBottom: 12,
-          paddingHorizontal: 16,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.divider,
-        }}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            backgroundColor: colors.surface,
-            borderWidth: 1,
-            borderColor: colors.line,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <ChevronLeft size={20} color={colors.ink} strokeWidth={2.2} />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ink }}>
-            {t('cook.title')}
-          </Text>
-          <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 13, color: colors.subtle }}>
-            {t('cook.subtitleWithSteps', { title: recipe.title, count: steps.length })}
-          </Text>
-        </View>
-      </View>
+      <HeaderBar
+        title={t('cook.title')}
+        subtitle={t('cook.subtitleWithSteps', { title: recipe.title, count: steps.length })}
+        onBack={() => router.back()}
+        backLabel={t('common.back')}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}

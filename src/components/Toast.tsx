@@ -31,6 +31,7 @@ export function Toast() {
         left: 16,
         right: 16,
         zIndex: 100,
+        elevation: 20,
       }}
     >
       <Pressable

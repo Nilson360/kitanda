@@ -18,6 +18,8 @@ export function InspirationCard({
   onSelectMeal,
   suggestion,
   loading,
+  error = false,
+  onRetry,
   onAnotherIdea,
   onViewRecipe,
 }: {
@@ -25,6 +27,8 @@ export function InspirationCard({
   onSelectMeal: (meal: string) => void;
   suggestion: InspirationSuggestion | null;
   loading?: boolean;
+  error?: boolean;
+  onRetry?: () => void;
   onAnotherIdea: () => void;
   onViewRecipe: () => void;
 }) {
@@ -156,6 +160,37 @@ export function InspirationCard({
               style={{ marginTop: 8 }}
             />
           </>
+        ) : error ? (
+          <View style={{ gap: 8 }}>
+            <Text
+              style={{
+                fontFamily: fonts.bodyRegular,
+                fontSize: 14,
+                lineHeight: 20,
+                color: colors.redDeep,
+              }}
+            >
+              {t('common.errorGeneric')}
+            </Text>
+            {onRetry ? (
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={onRetry}
+                style={{ alignSelf: 'flex-start', paddingVertical: 4 }}
+              >
+                <Text
+                  style={{
+                    fontFamily: fonts.bodyBold,
+                    fontSize: 14,
+                    color: colors.redDark,
+                  }}
+                >
+                  {t('common.retry')}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
         ) : (
           <Text
             style={{

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { FALLBACK_PANTRY_INGREDIENTS, type PantryIngredientRef } from '@/lib/referenceData';
 import { supabase } from '@/lib/supabase';
 
 export interface SearchParams {
@@ -42,16 +43,23 @@ export function useSearchRecipes(params: SearchParams, enabled = true) {
 }
 
 export function usePantryIngredients() {
-  return useQuery({
+  return useQuery<PantryIngredientRef[]>({
     queryKey: ['pantry-ingredients'],
+    placeholderData: FALLBACK_PANTRY_INGREDIENTS,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('ingredients')
-        .select('id, slug, name')
-        .eq('is_pantry_filter', true)
-        .order('name');
-      if (error) throw error;
-      return data ?? [];
+      try {
+        const { data, error } = await supabase
+          .from('ingredients')
+          .select('id, slug, name')
+          .eq('is_pantry_filter', true)
+          .order('name');
+        if (error || !data || data.length === 0) {
+          return FALLBACK_PANTRY_INGREDIENTS;
+        }
+        return data;
+      } catch {
+        return FALLBACK_PANTRY_INGREDIENTS;
+      }
     },
     staleTime: 1000 * 60 * 60,
   });

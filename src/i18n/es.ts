@@ -370,6 +370,8 @@ export const es: DeepStringRecord<typeof ptAO> = {
     title: 'Ajustes',
     profileHome: 'Cocina en casa · Editar',
     profilePro: 'Perfil profesional · Editar',
+    profileHomeEdit: 'Cocina en casa · Editar',
+    profileProEdit: 'Perfil profesional · Editar',
     guestCardTitle: 'Entrar o crear cuenta',
     guestCardSub: 'Guarda recetas, listas de compras y preferencias.',
     sectionKitchen: 'MI COCINA',
@@ -448,7 +450,8 @@ export const es: DeepStringRecord<typeof ptAO> = {
     hidePassword: 'Ocultar contraseña',
     passwordHint: 'Usa al menos 8 caracteres, con letras y números.',
     acceptTerms: 'He leído y acepto los Términos y la Política de privacidad.',
-    orWithEmail: 'o con el email',
+    orDivider: 'o',
+    orWithEmail: 'o con el correo',
     forgotPassword: 'Olvidé mi contraseña',
     confirmEmailTitle: 'Confirma tu email',
     confirmEmailBody:

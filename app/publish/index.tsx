@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowDown, ArrowUp, Check, Plus, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import {
   Button,
   Chip,
@@ -40,6 +40,8 @@ const UNIT_OPTIONS: QuantityUnit[] = ['g', 'kg', 'ml', 'l', 'un', 'colher_sopa',
 
 export default function PublishScreen() {
   const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
+  const photoSize = Math.floor((screenWidth - 40 - 16) / 3);
   const { recipeId } = useLocalSearchParams<{ recipeId?: string }>();
   const { t, mealLabel, regionName, difficultyLabel, costLabel, unitLabel } = useTranslation();
   const { user, profile } = useSession();
@@ -699,8 +701,8 @@ export default function PublishScreen() {
                 <View
                   key={photo.id}
                   style={{
-                    width: '31%',
-                    aspectRatio: 1,
+                    width: photoSize,
+                    height: photoSize,
                     borderRadius: 14,
                     overflow: 'hidden',
                     backgroundColor: colors.redTint,
@@ -748,8 +750,8 @@ export default function PublishScreen() {
                   accessibilityLabel={t('publish.addPhoto')}
                   onPress={handlePickPhoto}
                   style={{
-                    width: '31%',
-                    aspectRatio: 1,
+                    width: photoSize,
+                    height: photoSize,
                     borderRadius: 14,
                     borderWidth: 1.5,
                     borderStyle: 'dashed',
@@ -828,7 +830,7 @@ export default function PublishScreen() {
         <StickyActionBar>
           <Button
             title={step === 0 ? t('publish.draftButton') : t('publish.previousButton')}
-            variant="surface"
+            variant="outline-line"
             onPress={() => {
               if (step === 0) submitToSupabase('draft');
               else setStep((s) => Math.max(0, s - 1));

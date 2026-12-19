@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   BookOpen,
   Camera,
+  ChevronLeft,
   ChevronRight,
   Heart,
   MapPin,
@@ -11,10 +12,12 @@ import {
 } from 'lucide-react-native';
 import React, { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActionRow,
   Button,
   Gallery,
+  IconButton,
   InfoTile,
   NoticeCard,
   PotIcon,
@@ -49,6 +52,7 @@ export default function RecipeDetailScreen() {
     scrollToRating?: string;
   }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const ratingYRef = useRef(0);
   const {
@@ -89,7 +93,17 @@ export default function RecipeDetailScreen() {
   if (recipeQuery.isLoading) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, gap: 16 }}>
-        <Skeleton height={340} radius={0} />
+        <View>
+          <Skeleton height={340} radius={0} />
+          <View style={{ position: 'absolute', top: insets.top + 8, left: 16 }}>
+            <IconButton
+              variant="onPhoto"
+              accessibilityLabel={t('common.back')}
+              onPress={() => router.back()}
+              icon={<ChevronLeft size={20} color={colors.ink} strokeWidth={2.2} />}
+            />
+          </View>
+        </View>
         <View style={{ paddingHorizontal: 20, gap: 12 }}>
           <Skeleton height={36} width="75%" />
           <Skeleton height={20} width="100%" />
@@ -451,6 +465,7 @@ export default function RecipeDetailScreen() {
                     style={{ flex: 1 }}
                   />
                 ))}
+                {pairings.length === 1 ? <View style={{ flex: 1 }} /> : null}
               </View>
             </View>
           ) : null}

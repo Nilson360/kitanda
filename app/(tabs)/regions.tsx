@@ -74,54 +74,57 @@ export default function RegionsScreen() {
         </Text>
 
         {/* 5-region grid */}
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: 10,
-            paddingHorizontal: 20,
-          }}
-        >
-          {regions.map((region) => {
-            const selected = region.id === (current?.id ?? selectedId);
+        <View style={{ gap: 10, paddingHorizontal: 20 }}>
+          {Array.from({ length: Math.ceil(regions.length / 2) }).map((_, rowIdx) => {
+            const first = regions[rowIdx * 2];
+            const second = regions[rowIdx * 2 + 1];
             return (
-              <Pressable
-                key={region.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => setSelectedId(region.id)}
-                style={{
-                  width: '48%',
-                  flexGrow: 1,
-                  minHeight: 72,
-                  paddingVertical: 12,
-                  paddingHorizontal: 14,
-                  borderRadius: 18,
-                  borderWidth: selected ? 2 : 1,
-                  borderColor: selected ? colors.red : colors.line,
-                  backgroundColor: selected ? colors.red : colors.surface,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: fonts.bodyBold,
-                    fontSize: 16,
-                    color: selected ? colors.surface : colors.ink,
-                  }}
-                >
-                  {regionName(region.id, region.name)}
-                </Text>
-                <Text
-                  style={{
-                    marginTop: 3,
-                    fontFamily: fonts.bodyMedium,
-                    fontSize: 12,
-                    color: selected ? colors.redSoftText : colors.subtle,
-                  }}
-                >
-                  {formatProvincesCount(region.provinces.length, locale)}
-                </Text>
-              </Pressable>
+              <View key={rowIdx} style={{ flexDirection: 'row', gap: 10 }}>
+                {[first, second].map((region, colIdx) => {
+                  if (!region) {
+                    return <View key={`spacer-${colIdx}`} style={{ flex: 1 }} />;
+                  }
+                  const selected = region.id === (current?.id ?? selectedId);
+                  return (
+                    <Pressable
+                      key={region.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => setSelectedId(region.id)}
+                      style={{
+                        flex: 1,
+                        minHeight: 72,
+                        paddingVertical: 12,
+                        paddingHorizontal: 14,
+                        borderRadius: 18,
+                        borderWidth: selected ? 2 : 1,
+                        borderColor: selected ? colors.red : colors.line,
+                        backgroundColor: selected ? colors.red : colors.surface,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: fonts.bodyBold,
+                          fontSize: 16,
+                          color: selected ? colors.surface : colors.ink,
+                        }}
+                      >
+                        {regionName(region.id, region.name)}
+                      </Text>
+                      <Text
+                        style={{
+                          marginTop: 3,
+                          fontFamily: fonts.bodyMedium,
+                          fontSize: 12,
+                          color: selected ? colors.redSoftText : colors.subtle,
+                        }}
+                      >
+                        {formatProvincesCount(region.provinces.length, locale)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             );
           })}
         </View>
@@ -207,6 +210,16 @@ export default function RegionsScreen() {
 
           {recipesQuery.isLoading ? (
             <RecipeListSkeleton count={3} />
+          ) : recipesQuery.isError ? (
+            <NoticeCard tone="red" body={t('common.errorGeneric')}>
+              <Button
+                title={t('common.retry')}
+                size="sm"
+                variant="secondary"
+                onPress={() => recipesQuery.refetch()}
+                style={{ marginTop: 10, alignSelf: 'flex-start' }}
+              />
+            </NoticeCard>
           ) : dishes.length === 0 ? (
             <NoticeCard
               tone="gold"

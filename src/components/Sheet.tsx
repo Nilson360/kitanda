@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -37,12 +38,12 @@ export function Sheet({
           onPress={onClose}
           accessibilityRole="button"
           accessibilityLabel="Close sheet"
-          style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
+          style={StyleSheet.absoluteFill}
         >
-          <BlurView
-            intensity={18}
-            tint="light"
-            style={{ flex: 1, backgroundColor: colors.scrim }}
+          <BlurView intensity={18} tint="light" style={StyleSheet.absoluteFill} />
+          <View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
           />
         </Pressable>
 
@@ -50,6 +51,7 @@ export function Sheet({
           accessibilityViewIsModal
           style={[
             {
+              width: '100%',
               backgroundColor: colors.surface,
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
@@ -83,7 +85,13 @@ export function Sheet({
               {title}
             </Text>
           ) : null}
-          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            style={{ flexShrink: 1 }}
+            bounces={false}
+            contentContainerStyle={{ paddingBottom: 8 }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             {children}
           </ScrollView>
         </View>

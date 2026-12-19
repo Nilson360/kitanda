@@ -1,12 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
 import { Mail } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import {
   Button,
   Checkbox,
+  GoogleLogo,
   HeaderBar,
   NoticeCard,
   TextField,
@@ -16,6 +18,7 @@ import { useTranslation } from '@/i18n/I18nProvider';
 import { supabase } from '@/lib/supabase';
 import { createSignUpSchema, getPasswordStrength } from '@/lib/validation';
 import { usePrefsStore } from '@/stores/prefsStore';
+import { useToastStore } from '@/stores/toastStore';
 import { colors, fonts } from '@/theme/tokens';
 
 interface SignUpForm {
@@ -28,14 +31,69 @@ interface SignUpForm {
 export default function SignUpScreen() {
   const router = useRouter();
   const { t, locale, authError } = useTranslation();
-  const { signUpWithEmail, refreshProfile } = useSession();
+  const {
+    signUpWithEmail,
+    signInWithApple,
+    signInWithGoogle,
+    replayPendingAction,
+    refreshProfile,
+  } = useSession();
   const setHasSeenWelcome = usePrefsStore((s) => s.setHasSeenWelcome);
+  const showToast = useToastStore((s) => s.showToast);
 
   const schema = useMemo(() => createSignUpSchema(locale), [locale]);
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [checking, setChecking] = useState(false);
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  const [busyProvider, setBusyProvider] = useState<'apple' | 'google' | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      AppleAuthentication.isAvailableAsync()
+        .then(setAppleAvailable)
+        .catch(() => setAppleAvailable(false));
+    }
+  }, []);
+
+  const afterSocialAuth = async () => {
+    setHasSeenWelcome(true);
+    const prof = await refreshProfile();
+    if (prof && !prof.onboarding_completed_at) {
+      router.replace('/(onboarding)/preferences');
+      return;
+    }
+    if (router.canGoBack()) {
+      router.dismissAll();
+    }
+    router.replace('/(tabs)');
+    replayPendingAction();
+  };
+
+  const handleApple = async () => {
+    setBusyProvider('apple');
+    try {
+      const res = await signInWithApple();
+      if (!res.cancelled) await afterSocialAuth();
+    } catch (e) {
+      showToast({ message: authError(e), variant: 'error' });
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setBusyProvider('google');
+    try {
+      const res = await signInWithGoogle();
+      if (!res.cancelled) await afterSocialAuth();
+    } catch (e) {
+      showToast({ message: authError(e), variant: 'error' });
+    } finally {
+      setBusyProvider(null);
+    }
+  };
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -293,6 +351,34 @@ export default function SignUpScreen() {
               loading={isSubmitting}
               onPress={handleSubmit(onSubmit)}
             />
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+              <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 13, color: colors.subtle }}>
+                {t('auth.orDivider')}
+              </Text>
+              <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+            </View>
+
+            <View style={{ gap: 10 }}>
+              {appleAvailable ? (
+                <AppleAuthentication.AppleAuthenticationButton
+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
+                  cornerRadius={26}
+                  style={{ width: '100%', height: 52 }}
+                  onPress={handleApple}
+                />
+              ) : null}
+              <Button
+                title={t('auth.continueGoogle')}
+                variant="outline-ink"
+                fullWidth
+                icon={<GoogleLogo size={18} />}
+                loading={busyProvider === 'google'}
+                onPress={handleGoogle}
+              />
+            </View>
 
             <View
               style={{

@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import React from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/tokens';
 
@@ -24,12 +24,20 @@ export function StickyActionBar({
         overflow: 'hidden',
       }}
     >
-      <BlurView
-        intensity={35}
-        tint="light"
+      <BlurView intensity={35} tint="light" style={StyleSheet.absoluteFill} />
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor:
+              Platform.OS === 'ios' ? colors.stickyBg : 'rgba(255,251,245,0.98)',
+          },
+        ]}
+      />
+      <View
         style={[
           {
-            backgroundColor: colors.stickyBg,
             paddingTop: 12,
             paddingHorizontal: 20,
             paddingBottom: Math.max(insets.bottom, 16) + 8,
@@ -41,7 +49,7 @@ export function StickyActionBar({
         ]}
       >
         {children}
-      </BlurView>
+      </View>
     </View>
   );
 }

@@ -113,8 +113,10 @@ export default function NotificationsScreen() {
                     marginHorizontal: 20,
                     marginBottom: 8,
                     fontFamily: fonts.bodyBold,
-                    fontSize: 13,
-                    color: colors.muted,
+                    fontSize: 12,
+                    letterSpacing: 0.6,
+                    textTransform: 'uppercase',
+                    color: colors.subtle,
                   }}
                 >
                   {group.title}
@@ -137,15 +139,19 @@ export default function NotificationsScreen() {
                         key={n.id}
                         accessibilityRole="button"
                         onPress={() => handleTapItem(n)}
-                        style={{
+                        style={({ pressed }) => ({
                           flexDirection: 'row',
                           gap: 12,
                           padding: 14,
                           borderRadius: 18,
-                          backgroundColor: isUnread ? colors.surface : colors.bg,
+                          backgroundColor: pressed
+                            ? colors.surfaceReadonly
+                            : isUnread
+                              ? colors.surface
+                              : colors.bg,
                           borderWidth: 1,
                           borderColor: colors.line,
-                        }}
+                        })}
                       >
                         <View
                           style={{

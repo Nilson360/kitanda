@@ -1,15 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
 import { AlertCircle } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, HeaderBar, NoticeCard, TextField } from '@/components';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Button, GoogleLogo, HeaderBar, NoticeCard, TextField } from '@/components';
 import { useSession } from '@/features/auth/SessionProvider';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { supabase } from '@/lib/supabase';
 import { createSignInSchema } from '@/lib/validation';
 import { usePrefsStore } from '@/stores/prefsStore';
+import { useToastStore } from '@/stores/toastStore';
 import { colors, fonts } from '@/theme/tokens';
 
 interface SignInForm {
@@ -20,12 +22,67 @@ interface SignInForm {
 export default function SignInScreen() {
   const router = useRouter();
   const { t, locale, authError } = useTranslation();
-  const { signInWithEmail, refreshProfile, replayPendingAction } = useSession();
+  const {
+    signInWithEmail,
+    signInWithApple,
+    signInWithGoogle,
+    refreshProfile,
+    replayPendingAction,
+  } = useSession();
   const setHasSeenWelcome = usePrefsStore((s) => s.setHasSeenWelcome);
+  const showToast = useToastStore((s) => s.showToast);
 
   const schema = useMemo(() => createSignInSchema(locale), [locale]);
   const [serverError, setServerError] = useState<string | null>(null);
   const [needsConfirmEmail, setNeedsConfirmEmail] = useState<string | null>(null);
+  const [appleAvailable, setAppleAvailable] = useState(false);
+  const [busyProvider, setBusyProvider] = useState<'apple' | 'google' | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      AppleAuthentication.isAvailableAsync()
+        .then(setAppleAvailable)
+        .catch(() => setAppleAvailable(false));
+    }
+  }, []);
+
+  const afterSocialAuth = async () => {
+    setHasSeenWelcome(true);
+    const prof = await refreshProfile();
+    if (prof && !prof.onboarding_completed_at) {
+      router.replace('/(onboarding)/preferences');
+      return;
+    }
+    if (router.canGoBack()) {
+      router.dismissAll();
+    }
+    router.replace('/(tabs)');
+    replayPendingAction();
+  };
+
+  const handleApple = async () => {
+    setBusyProvider('apple');
+    try {
+      const res = await signInWithApple();
+      if (!res.cancelled) await afterSocialAuth();
+    } catch (e) {
+      showToast({ message: authError(e), variant: 'error' });
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setBusyProvider('google');
+    try {
+      const res = await signInWithGoogle();
+      if (!res.cancelled) await afterSocialAuth();
+    } catch (e) {
+      showToast({ message: authError(e), variant: 'error' });
+    } finally {
+      setBusyProvider(null);
+    }
+  };
 
   const {
     control,
@@ -72,6 +129,34 @@ export default function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 60, gap: 16 }}
       >
+        <View style={{ gap: 10 }}>
+          {appleAvailable ? (
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
+              cornerRadius={26}
+              style={{ width: '100%', height: 52 }}
+              onPress={handleApple}
+            />
+          ) : null}
+          <Button
+            title={t('auth.continueGoogle')}
+            variant="outline-ink"
+            fullWidth
+            icon={<GoogleLogo size={18} />}
+            loading={busyProvider === 'google'}
+            onPress={handleGoogle}
+          />
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+          <Text style={{ fontFamily: fonts.bodyRegular, fontSize: 13, color: colors.subtle }}>
+            {t('auth.orWithEmail')}
+          </Text>
+          <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
+        </View>
+
         <Controller
           control={control}
           name="email"
